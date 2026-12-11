@@ -6,7 +6,6 @@ not appear, and filler or useful items must not count.
 """
 from __future__ import annotations
 
-import io
 import os
 import pickle
 import sys

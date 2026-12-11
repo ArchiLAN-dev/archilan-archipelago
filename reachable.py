@@ -19,8 +19,6 @@ Outputs JSON to stdout:
 from __future__ import annotations
 
 import argparse
-import importlib.abc
-import importlib.machinery
 import json
 import json as _json
 import logging
@@ -33,7 +31,6 @@ import types
 import warnings
 import zipfile
 import zlib
-import glob
 import os
 from collections import Counter
 from pathlib import Path
@@ -175,11 +172,10 @@ warnings.filterwarnings("ignore")  # silence _speedups warning
 from generation_setup import allow_as_dict_of_every_option, apworld_extract_dir, apply_host_gates, disable_file_dialogs, install_permissive_choice_meta, required_file_record, soften_accessibility_check  # noqa: E402
 install_permissive_choice_meta()
 
-from BaseClasses import CollectionState, LocationProgressType, MultiWorld, ItemClassification  # noqa: E402
+from BaseClasses import CollectionState, LocationProgressType, MultiWorld  # noqa: E402
 from worlds import AutoWorld  # noqa: E402
 import worlds as _worlds_pkg  # noqa: E402
 from worlds.generic.Rules import exclusion_rules  # noqa: E402
-from NetUtils import NetworkItem  # noqa: E402
 
 logging.basicConfig(level=logging.ERROR)  # suppress AP generator noise
 
@@ -535,7 +531,7 @@ def _load_exact_multiworld(arch_path: str, yaml_dir: str, arch: dict) -> tuple[M
         for player in mw.player_ids
     }
     precollected = {
-        player: [item.code for item in mw.precollected_items[player] if type(item.code) == int]
+        player: [item.code for item in mw.precollected_items[player] if type(item.code) is int]
         for player in mw.player_ids
     }
     mismatches = _exact_mismatches(locations, precollected, arch)
