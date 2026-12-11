@@ -1,0 +1,7 @@
+# Dépendances de la CI de test, épinglées. Les tests tournent hors de l'image : ils n'importent pas
+# Archipelago (bouchonné ou compilé depuis le source des scripts), seulement ces paquets.
+pytest==9.2.0
+ruff==0.15.13
+# Mêmes versions que requirements.txt d'Archipelago 0.6.8, installé dans l'image.
+PyYAML==6.0.3
+schema==0.7.8
