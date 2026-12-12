@@ -1,0 +1,18 @@
+# Pas un paquet installable : ce fichier ne porte que la configuration des outils de test et de lint.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+# La version de l'image (python:3.13-slim).
+target-version = "py313"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+# Le jeu de règles par défaut de ruff, écrit en clair : erreurs de syntaxe et d'import (E4, E7, E9)
+# et pyflakes (F : imports et variables inutilisés, noms non définis). E501 (longueur de ligne) n'en fait
+# pas partie : le code a des lignes longues assumées et la règle ne trouverait que du bruit.
+# Les scripts installent des bouchons dans sys.modules avant d'importer Archipelago : ces imports
+# tardifs sont voulus et marqués un par un `# noqa: E402`, pas désactivés en bloc.
+select = ["E4", "E7", "E9", "F"]

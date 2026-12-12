@@ -10,6 +10,8 @@ on:
   workflow_dispatch:
 
 permissions:
+  # actions: write pour lancer les tests sur la PR (dernière étape).
+  actions: write
   contents: write
   pull-requests: write
 
@@ -35,6 +37,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Open the PR
+        id: pr
         uses: peter-evans/create-pull-request@v7
         with:
           branch: chore/refresh-beat-saber-maps
@@ -47,3 +50,13 @@ jobs:
 
             Une carte retirée peut encore servir à une partie déjà générée : à surveiller si la liste en perd beaucoup.
           delete-branch: true
+
+      # Une PR ouverte ou mise à jour avec GITHUB_TOKEN ne déclenche pas les workflows `pull_request` : sans
+      # cette étape, la PR n'aurait jamais le check `Tests` exigé par la protection de master et resterait
+      # bloquée. workflow_dispatch est l'exception que GITHUB_TOKEN peut déclencher ; le run porte sur le
+      # dernier commit de la branche, qui est la tête de la PR.
+      - name: Run the tests on the PR
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tests.yml --repo "$GITHUB_REPOSITORY" --ref chore/refresh-beat-saber-maps
