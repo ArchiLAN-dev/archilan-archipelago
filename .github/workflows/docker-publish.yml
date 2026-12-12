@@ -29,8 +29,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Les tests d'abord : un push vers master ou un tag ne publie une image que si pytest et ruff passent.
+  # Le même workflow fournit le check `Tests` des PR (voir tests.yml).
+  tests:
+    uses: ./.github/workflows/tests.yml
+    permissions:
+      contents: read
+
   publish:
     name: Archipelago
+    needs: tests
     runs-on: ubuntu-latest
 
     steps:

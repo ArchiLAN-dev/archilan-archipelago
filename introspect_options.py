@@ -18,6 +18,7 @@ names (start_hints, start_inventory, local_items...): item_name_to_id keys, item
 implicit "Everything" group.
 """
 import argparse
+import dataclasses
 import importlib
 import json
 import os
@@ -26,6 +27,7 @@ import re
 import sys
 import traceback
 import types
+import typing
 import zipfile
 
 # Story 38.31: stdout carries the JSON and nothing else. An apworld that prints at import ("C compression module
@@ -78,7 +80,7 @@ sys.modules["_winapi"] = _winapi_stub
 # Kept identical to generate_multiworld.py on purpose: a world that generates must also introspect.
 # The two drifted apart here, and clair_obscur generated fine for months while its option types were
 # never introspected at all - silently, because introspection runs in the background at upload.
-import json as _json
+import json as _json  # noqa: E402 - block kept identical to generate_multiworld.py, see above
 try:
     import orjson as _orjson  # noqa: F401
 except ImportError:
@@ -388,9 +390,6 @@ def classify(field_type: type) -> str | None:
 
 
 # ── Inspect options_dataclass ─────────────────────────────────────────────────
-
-import dataclasses
-import typing
 
 result: dict[str, dict] = {}
 
