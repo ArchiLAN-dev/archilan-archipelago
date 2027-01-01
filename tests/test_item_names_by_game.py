@@ -20,8 +20,13 @@ _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _tracker_class() -> type:
     with open(os.path.join(_REPO_ROOT, "reachable.py"), encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
-    body = [node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "_SlotTracker"]
-    namespace: dict = {"Counter": Counter, "MultiWorld": object}
+    # _excluded_locations (story 9.63) is called by the tracker's constructor.
+    body = [
+        node for node in tree.body
+        if (isinstance(node, ast.ClassDef) and node.name == "_SlotTracker")
+        or (isinstance(node, ast.FunctionDef) and node.name == "_excluded_locations")
+    ]
+    namespace: dict = {"Counter": Counter, "MultiWorld": object, "LocationProgressType": SimpleNamespace(EXCLUDED=3)}
     exec(compile(ast.Module(body=body, type_ignores=[]), "reachable.py", "exec"), namespace)
     return namespace["_SlotTracker"]
 

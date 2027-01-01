@@ -799,6 +799,20 @@ def _entry_flags(entry: object) -> int:
         return 0
 
 
+def _excluded_locations(locations, id_to_name: dict, seed_ids) -> list[dict]:
+    """The slot's locations the generation excluded (story 9.63): `exclude_locations` of the player's YAML,
+    groups resolved by the world, and whatever the world excludes by its own options. They only hold filler,
+    so the site sets them aside. Only real locations of the seed, named as in its datapackage, sorted by name."""
+    excluded: dict[int, str] = {}
+    for loc in locations:
+        address = loc.address
+        if not isinstance(address, int) or address not in seed_ids:
+            continue
+        if loc.progress_type == LocationProgressType.EXCLUDED:
+            excluded[address] = id_to_name.get(address, loc.name)
+    return [{"id": address, "name": name} for address, name in sorted(excluded.items(), key=lambda e: (e[1], e[0]))]
+
+
 class _SlotTracker:
     """One slot's reachability over a loaded world: the slot's static data, then one fresh
     CollectionState per request, so a request never leaks into the next one."""
@@ -845,6 +859,8 @@ class _SlotTracker:
         if not exact:
             _seed_precollected_items(mw, player_id, arch, slot, self.item_id_to_name)
         self.event_locations = [loc for loc in mw.get_locations(player_id) if not loc.address]
+        # Static: the exclusions are set at generation, not by the state of the game.
+        self.excluded_locations = _excluded_locations(mw.get_locations(player_id), self.id_to_loc, self.arch_locs)
 
     def item_name(self, item_id: int, recv_slot: int) -> str:
         """The item's name in the game of the slot that receives it."""
@@ -967,6 +983,7 @@ class _SlotTracker:
             "items_received": items_out,
             "items_not_received": items_not_received_out,
             "spheres": spheres_out,
+            "excluded_locations": self.excluded_locations,
             "counts": {
                 "checked": len(checked_ids),
                 "total": len(arch_locs),
