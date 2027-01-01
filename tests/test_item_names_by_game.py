@@ -25,6 +25,7 @@ def _tracker_class() -> type:
         node for node in tree.body
         if (isinstance(node, ast.ClassDef) and node.name == "_SlotTracker")
         or (isinstance(node, ast.FunctionDef) and node.name == "_excluded_locations")
+        or (isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "_PROGRESSION_OR_USEFUL" for t in node.targets))
     ]
     namespace: dict = {"Counter": Counter, "MultiWorld": object, "LocationProgressType": SimpleNamespace(EXCLUDED=3)}
     exec(compile(ast.Module(body=body, type_ignores=[]), "reachable.py", "exec"), namespace)

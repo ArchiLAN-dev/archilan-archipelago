@@ -799,17 +799,28 @@ def _entry_flags(entry: object) -> int:
         return 0
 
 
-def _excluded_locations(locations, id_to_name: dict, seed_ids) -> list[dict]:
+_PROGRESSION_OR_USEFUL = 0b011
+
+
+def _excluded_locations(locations, id_to_name: dict, seed_locations: dict) -> list[dict]:
     """The slot's locations the generation excluded (story 9.63): `exclude_locations` of the player's YAML,
-    groups resolved by the world, and whatever the world excludes by its own options. They only hold filler,
-    so the site sets them aside. Only real locations of the seed, named as in its datapackage, sorted by name."""
+    groups resolved by the world, and whatever the world excludes by its own options. The site sets them aside.
+
+    Only real locations of the seed, named as in its datapackage, sorted by name. The generic fill keeps progression
+    and useful items out of an excluded location, but a world may still lock one there itself: the seed's placement
+    (`(item, receiving slot, flags)`) decides, and only a location holding filler or a trap is listed."""
     excluded: dict[int, str] = {}
     for loc in locations:
         address = loc.address
-        if not isinstance(address, int) or address not in seed_ids:
+        if not isinstance(address, int) or address not in seed_locations:
             continue
-        if loc.progress_type == LocationProgressType.EXCLUDED:
-            excluded[address] = id_to_name.get(address, loc.name)
+        if loc.progress_type != LocationProgressType.EXCLUDED:
+            continue
+        placed = seed_locations[address]
+        flags = placed[2] if isinstance(placed, (list, tuple)) and len(placed) > 2 else 0
+        if isinstance(flags, int) and flags & _PROGRESSION_OR_USEFUL:
+            continue
+        excluded[address] = id_to_name.get(address, loc.name)
     return [{"id": address, "name": name} for address, name in sorted(excluded.items(), key=lambda e: (e[1], e[0]))]
 
 
